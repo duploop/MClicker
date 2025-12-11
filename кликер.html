@@ -1,0 +1,3098 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кликер Монстров - Измерения</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0c2461, #1e3799);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            transition: background 0.5s;
+            padding: 20px;
+            gap: 20px;
+        }
+        
+        body.other-dimension {
+            background: linear-gradient(135deg, #1a5276, #7d3c98);
+        }
+        
+        .main-container {
+            display: flex;
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            gap: 20px;
+        }
+        
+        .game-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .updates-board {
+            width: 350px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            border: 2px solid #ff9f43;
+            overflow-y: auto;
+            max-height: calc(100vh - 40px);
+            position: sticky;
+            top: 20px;
+        }
+        
+        .other-dimension .updates-board {
+            border-color: #9b59b6;
+            background: rgba(0, 0, 0, 0.6);
+        }
+        
+        .updates-board h2 {
+            color: #ff9f43;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+            text-shadow: 2px 2px 0 #000;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ff9f43;
+        }
+        
+        .other-dimension .updates-board h2 {
+            color: #f7dc6f;
+            border-bottom-color: #f7dc6f;
+        }
+        
+        .updates-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 5px;
+        }
+        
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            background: transparent;
+            border: none;
+            color: #a5b1c2;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+        
+        .tab-btn.active {
+            background: rgba(255, 159, 67, 0.3);
+            color: #ff9f43;
+        }
+        
+        .other-dimension .tab-btn.active {
+            background: rgba(155, 89, 182, 0.3);
+            color: #f7dc6f;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .update-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid #ff9f43;
+            transition: transform 0.3s;
+        }
+        
+        .update-item:hover {
+            transform: translateX(5px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .other-dimension .update-item {
+            border-left-color: #9b59b6;
+        }
+        
+        .update-item h3 {
+            color: #ff9f43;
+            margin-bottom: 8px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .other-dimension .update-item h3 {
+            color: #f7dc6f;
+        }
+        
+        .update-item p {
+            color: #a5b1c2;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+        
+        .update-date {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+            margin-top: 8px;
+            text-align: right;
+        }
+        
+        .highlight-new {
+            background: rgba(255, 159, 67, 0.2);
+            border: 1px solid #ff9f43;
+        }
+        
+        .other-dimension .highlight-new {
+            background: rgba(155, 89, 182, 0.3);
+            border-color: #9b59b6;
+        }
+        
+        .highlight-new h3::after {
+            content: "НОВОЕ!";
+            background: #ff9f43;
+            color: #000;
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 10px;
+            margin-left: auto;
+            font-weight: bold;
+        }
+        
+        .other-dimension .highlight-new h3::after {
+            background: #9b59b6;
+            color: #fff;
+        }
+        
+        /* Стили для ежедневных заданий */
+        .daily-quests-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 159, 67, 0.3);
+        }
+        
+        .reset-timer {
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-weight: bold;
+        }
+        
+        .quest-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(255, 159, 67, 0.3);
+        }
+        
+        .quest-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+        
+        .quest-title {
+            color: #ff9f43;
+            font-weight: bold;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .quest-reward {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .quest-description {
+            color: #a5b1c2;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+        
+        .quest-progress {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .progress-bar {
+            flex: 1;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, #2ecc71, #27ae60);
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+        
+        .progress-text {
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            min-width: 60px;
+            text-align: right;
+        }
+        
+        .quest-btn {
+            width: 100%;
+            padding: 10px;
+            background: linear-gradient(to right, #2ecc71, #1abc9c);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .quest-btn:hover:not(:disabled) {
+            background: linear-gradient(to right, #27ae60, #16a085);
+            transform: translateY(-2px);
+        }
+        
+        .quest-btn:disabled {
+            background: #7f8c8d;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        
+        .quest-btn.completed {
+            background: #3498db;
+        }
+        
+        .quest-status {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            padding: 8px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+        }
+        
+        .quests-completed {
+            text-align: center;
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(46, 204, 113, 0.1);
+            border-radius: 10px;
+            border: 1px solid rgba(46, 204, 113, 0.3);
+        }
+        
+        .quests-completed h4 {
+            color: #2ecc71;
+            margin-bottom: 5px;
+        }
+        
+        .quests-completed p {
+            color: #a5b1c2;
+            font-size: 0.9rem;
+        }
+        
+        .container {
+            max-width: 1100px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        header {
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: rgba(0, 0, 0, 0.4);
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s;
+        }
+        
+        .other-dimension header {
+            background-color: rgba(0, 0, 0, 0.6);
+            border: 2px solid #ff9f43;
+        }
+        
+        .header-decoration {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 2rem;
+            opacity: 0.3;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            color: #ff9f43;
+            text-shadow: 3px 3px 0 #000;
+            transition: all 0.5s;
+        }
+        
+        .other-dimension h1 {
+            color: #ff9f43;
+            text-shadow: 0 0 10px #ff9f43;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #a5b1c2;
+            margin-bottom: 10px;
+            transition: all 0.5s;
+        }
+        
+        .other-dimension .subtitle {
+            color: #f7dc6f;
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .info-box {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px 25px;
+            border-radius: 10px;
+            min-width: 200px;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .info-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(to right, #ff9f43, #ff6b6b);
+        }
+        
+        .other-dimension .info-box::before {
+            background: linear-gradient(to right, #9b59b6, #e74c3c);
+        }
+        
+        .info-box:hover {
+            transform: translateY(-5px);
+        }
+        
+        .info-box h2 {
+            color: #ff9f43;
+            margin-bottom: 10px;
+            font-size: 1.5rem;
+            transition: all 0.5s;
+        }
+        
+        .other-dimension .info-box h2 {
+            color: #f7dc6f;
+        }
+        
+        .info-box p {
+            font-size: 2.2rem;
+            font-weight: bold;
+        }
+        
+        .cost-indicator {
+            font-size: 0.9rem;
+            color: #ff9f43;
+            margin-top: 5px;
+            transition: all 0.5s;
+        }
+        
+        .other-dimension .cost-indicator {
+            color: #f7dc6f;
+        }
+        
+        #game-area {
+            position: relative;
+            width: 100%;
+            height: 500px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            border: 3px solid #ff9f43;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(255, 159, 67, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(155, 89, 182, 0.1) 0%, transparent 50%);
+            transition: all 0.5s;
+        }
+        
+        .other-dimension #game-area {
+            background-color: rgba(0, 0, 0, 0.5);
+            border: 3px solid #9b59b6;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(155, 89, 182, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(231, 76, 60, 0.1) 0%, transparent 50%);
+        }
+        
+        .monster, .fruit {
+            position: absolute;
+            cursor: pointer;
+            transition: transform 0.1s;
+            user-select: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+        }
+        
+        .monster {
+            border: 3px solid #fff;
+            border-radius: 50%;
+        }
+        
+        .fruit {
+            border: 3px solid #fff;
+            border-radius: 10px;
+        }
+        
+        .monster:hover, .fruit:hover {
+            transform: scale(1.05);
+        }
+        
+        .monster:active, .fruit:active {
+            transform: scale(0.95);
+        }
+        
+        .monster-eyes, .fruit-eyes {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 5px;
+        }
+        
+        .monster-eye, .fruit-eye {
+            width: 15px;
+            height: 15px;
+            background: white;
+            border-radius: 50%;
+        }
+        
+        .monster-mouth, .fruit-mouth {
+            width: 30px;
+            height: 10px;
+            background: white;
+            border-radius: 5px;
+        }
+        
+        .monster-type, .fruit-type {
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-top: 5px;
+            text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.8);
+            padding: 2px 8px;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.3);
+        }
+        
+        .main-controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .dimension-controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        button::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        button:hover::after {
+            left: 100%;
+        }
+        
+        #start-btn {
+            background: linear-gradient(to right, #2ecc71, #1abc9c);
+            color: white;
+        }
+        
+        #start-btn:hover {
+            background: linear-gradient(to right, #27ae60, #16a085);
+            transform: translateY(-3px);
+        }
+        
+        #upgrades-btn {
+            background: linear-gradient(to right, #3498db, #2980b9);
+            color: white;
+        }
+        
+        #upgrades-btn:hover {
+            background: linear-gradient(to right, #2980b9, #1c5a7d);
+            transform: translateY(-3px);
+        }
+        
+        #special-monsters-btn {
+            background: linear-gradient(to right, #9b59b6, #8e44ad);
+            color: white;
+        }
+        
+        #special-monsters-btn:hover {
+            background: linear-gradient(to right, #8e44ad, #6c3483);
+            transform: translateY(-3px);
+        }
+        
+        #mineral-monsters-btn {
+            background: linear-gradient(to right, #e74c3c, #c0392b);
+            color: white;
+        }
+        
+        #mineral-monsters-btn:hover {
+            background: linear-gradient(to right, #c0392b, #962d22);
+            transform: translateY(-3px);
+        }
+        
+        #reset-btn {
+            background: linear-gradient(to right, #e74c3c, #c0392b);
+            color: white;
+        }
+        
+        #reset-btn:hover {
+            background: linear-gradient(to right, #c0392b, #962d22);
+            transform: translateY(-3px);
+        }
+        
+        #dimension-btn {
+            background: linear-gradient(to right, #f39c12, #e67e22);
+            color: white;
+            font-size: 1.5rem;
+            padding: 20px 40px;
+            min-width: 300px;
+            border: 3px solid #ff9f43;
+            box-shadow: 0 0 20px rgba(243, 156, 18, 0.5);
+        }
+        
+        #dimension-btn:hover {
+            background: linear-gradient(to right, #e67e22, #d35400);
+            transform: translateY(-5px);
+            box-shadow: 0 0 30px rgba(243, 156, 18, 0.8);
+        }
+        
+        #exit-dimension-btn {
+            background: linear-gradient(to right, #9b59b6, #8e44ad);
+            color: white;
+            font-size: 1.5rem;
+            padding: 20px 40px;
+            min-width: 300px;
+            border: 3px solid #f7dc6f;
+            box-shadow: 0 0 20px rgba(155, 89, 182, 0.5);
+            display: none;
+        }
+        
+        #exit-dimension-btn:hover {
+            background: linear-gradient(to right, #8e44ad, #6c3483);
+            transform: translateY(-5px);
+            box-shadow: 0 0 30px rgba(155, 89, 182, 0.8);
+        }
+        
+        button:disabled {
+            background: #7f8c8d;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        button:disabled:hover::after {
+            left: -100%;
+        }
+        
+        .instructions {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            max-width: 900px;
+            border: 2px solid rgba(255, 159, 67, 0.3);
+            transition: all 0.5s;
+        }
+        
+        .other-dimension .instructions {
+            background-color: rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(155, 89, 182, 0.5);
+        }
+        
+        .instructions h3 {
+            color: #ff9f43;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+            text-align: center;
+            transition: all 0.5s;
+        }
+        
+        .other-dimension .instructions h3 {
+            color: #f7dc6f;
+        }
+        
+        .instructions-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+        }
+        
+        .monster-types, .game-rules {
+            text-align: left;
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .instructions ul {
+            margin-left: 20px;
+            line-height: 1.6;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+            padding-left: 5px;
+        }
+        
+        .level-indicator {
+            display: inline-block;
+            padding: 5px 15px;
+            background: linear-gradient(to right, #ff9f43, #ff6b6b);
+            border-radius: 20px;
+            font-weight: bold;
+            margin-left: 10px;
+            color: #000;
+            transition: all 0.5s;
+        }
+        
+        .other-dimension .level-indicator {
+            background: linear-gradient(to right, #9b59b6, #e74c3c);
+        }
+        
+        .monster-special {
+            font-weight: bold;
+            animation: glow 2s infinite alternate;
+        }
+        
+        @keyframes glow {
+            from { text-shadow: 0 0 5px #fff, 0 0 10px #9b59b6; }
+            to { text-shadow: 0 0 10px #fff, 0 0 20px #9b59b6, 0 0 30px #9b59b6; }
+        }
+        
+        /* Цвета для минеральных монстров */
+        .coal-monster {
+            background: radial-gradient(circle at 30% 30%, #2c3e50, #1c2833, #0c1825);
+            border-color: #5d6d7e;
+        }
+        
+        .iron-monster {
+            background: radial-gradient(circle at 30% 30%, #7f8c8d, #616a6b, #424949);
+            border-color: #b2babb;
+        }
+        
+        .diamond-monster {
+            background: radial-gradient(circle at 30% 30%, #85c1e9, #3498db, #2e86c1);
+            border-color: #d6eaf8;
+        }
+        
+        .amethyst2-monster {
+            background: radial-gradient(circle at 30% 30%, #9b59b6, #8e44ad, #6c3483);
+            border-color: #d7bde2;
+        }
+        
+        /* Цвета для обычных монстров */
+        .green-monster {
+            background: radial-gradient(circle at 30% 30%, #2ecc71, #27ae60, #1e8449);
+            border-color: #abebc6;
+        }
+        
+        .blue-monster {
+            background: radial-gradient(circle at 30% 30%, #3498db, #2980b9, #1f618d);
+            border-color: #aed6f1;
+        }
+        
+        .purple-monster {
+            background: radial-gradient(circle at 30% 30%, #9b59b6, #8e44ad, #6c3483);
+            border-color: #d7bde2;
+        }
+        
+        .red-monster {
+            background: radial-gradient(circle at 30% 30%, #e74c3c, #c0392b, #922b21);
+            border-color: #f5b7b1;
+        }
+        
+        .gold-monster {
+            background: radial-gradient(circle at 30% 30%, #f1c40f, #f39c12, #d68910);
+            border-color: #fdebd0;
+        }
+        
+        /* Цвета для особых монстров */
+        .water-monster {
+            background: radial-gradient(circle at 30% 30%, #3498db, #2980b9, #1f618d);
+            border-color: #aed6f1;
+        }
+        
+        .wooden-monster {
+            background: radial-gradient(circle at 30% 30%, #8b4513, #654321, #3d2506);
+            border-color: #d2b48c;
+        }
+        
+        .stone-monster {
+            background: radial-gradient(circle at 30% 30%, #7f8c8d, #34495e, #1c2833);
+            border-color: #bdc3c7;
+        }
+        
+        .earth-monster {
+            background: radial-gradient(circle at 30% 30%, #27ae60, #196f3d, #0e3d1f);
+            border-color: #abebc6;
+        }
+        
+        /* Цвета для фруктов в другом измерении */
+        .apple-fruit {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            border-color: #f1948a;
+        }
+        
+        .banana-fruit {
+            background: linear-gradient(135deg, #f1c40f, #f39c12);
+            border-color: #f7dc6f;
+        }
+        
+        .orange-fruit {
+            background: linear-gradient(135deg, #e67e22, #d35400);
+            border-color: #f5b041;
+        }
+        
+        .grape-fruit {
+            background: linear-gradient(135deg, #9b59b6, #8e44ad);
+            border-color: #d7bde2;
+        }
+        
+        .watermelon-fruit {
+            background: linear-gradient(135deg, #27ae60, #229954);
+            border-color: #7dcea0;
+        }
+        
+        .strawberry-fruit {
+            background: linear-gradient(135deg, #e74c3c, #cb4335);
+            border-color: #f1948a;
+        }
+        
+        .pineapple-fruit {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            border-color: #f7dc6f;
+        }
+        
+        .active-special {
+            animation: pulse 1.5s infinite;
+            box-shadow: 0 0 20px rgba(155, 89, 182, 0.7);
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 10px rgba(155, 89, 182, 0.7); }
+            50% { box-shadow: 0 0 25px rgba(155, 89, 182, 1), 0 0 35px rgba(155, 89, 182, 0.5); }
+            100% { box-shadow: 0 0 10px rgba(155, 89, 182, 0.7); }
+        }
+        
+        .dimension-indicator {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #f7dc6f;
+            border: 2px solid #f7dc6f;
+            display: none;
+        }
+        
+        .other-dimension .dimension-indicator {
+            display: block;
+        }
+        
+        /* Модальное окно апгрейдов */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, #1e3799, #0c2461);
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 800px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 3px solid #ff9f43;
+            position: relative;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .other-dimension .modal-content {
+            background: linear-gradient(135deg, #7d3c98, #1a5276);
+            border: 3px solid #f7dc6f;
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            color: #ff9f43;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        
+        .other-dimension .close-modal {
+            color: #f7dc6f;
+        }
+        
+        .modal h2 {
+            color: #ff9f43;
+            margin-bottom: 25px;
+            font-size: 2rem;
+            text-align: center;
+            text-shadow: 2px 2px 0 #000;
+        }
+        
+        .other-dimension .modal h2 {
+            color: #f7dc6f;
+        }
+        
+        .upgrades-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .upgrade-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.3s, background 0.3s;
+            border: 2px solid transparent;
+        }
+        
+        .upgrade-item:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .upgrade-item.purchased {
+            border-color: #2ecc71;
+            background: rgba(46, 204, 113, 0.1);
+        }
+        
+        .upgrade-info {
+            text-align: left;
+            flex: 1;
+        }
+        
+        .upgrade-name {
+            font-size: 1.4rem;
+            color: #ff9f43;
+            margin-bottom: 5px;
+        }
+        
+        .other-dimension .upgrade-name {
+            color: #f7dc6f;
+        }
+        
+        .upgrade-description {
+            color: #a5b1c2;
+            font-size: 1rem;
+        }
+        
+        .upgrade-cost {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #ff9f43;
+            min-width: 120px;
+            text-align: center;
+        }
+        
+        .other-dimension .upgrade-cost {
+            color: #f7dc6f;
+        }
+        
+        .upgrade-btn {
+            padding: 10px 20px;
+            background: linear-gradient(to right, #2ecc71, #1abc9c);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            min-width: 120px;
+        }
+        
+        .upgrade-btn:hover {
+            background: linear-gradient(to right, #27ae60, #16a085);
+            transform: scale(1.05);
+        }
+        
+        .upgrade-btn:disabled {
+            background: #7f8c8d;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .upgrade-btn.purchased {
+            background: #3498db;
+            cursor: default;
+        }
+        
+        .bonus-indicator {
+            display: inline-block;
+            padding: 3px 8px;
+            background: #ff9f43;
+            color: #000;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        
+        .other-dimension .bonus-indicator {
+            background: #f7dc6f;
+        }
+        
+        .sound-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-size: 1.5rem;
+            z-index: 100;
+            transition: all 0.3s;
+            border: 2px solid #ff9f43;
+        }
+        
+        .sound-toggle:hover {
+            background: rgba(0, 0, 0, 0.7);
+            transform: scale(1.1);
+        }
+        
+        .sound-toggle.muted {
+            opacity: 0.5;
+        }
+        
+        .other-dimension .sound-toggle {
+            border: 2px solid #f7dc6f;
+        }
+        
+        @media (max-width: 1200px) {
+            .main-container {
+                flex-direction: column;
+            }
+            
+            .updates-board {
+                width: 100%;
+                max-width: 100%;
+                order: -1;
+                max-height: none;
+                position: static;
+            }
+            
+            .game-container {
+                width: 100%;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            #game-area {
+                height: 400px;
+            }
+            
+            .info-box {
+                min-width: 150px;
+            }
+            
+            .main-controls, .dimension-controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            button {
+                width: 90%;
+            }
+            
+            #dimension-btn, #exit-dimension-btn {
+                min-width: 90%;
+                font-size: 1.3rem;
+                padding: 15px 30px;
+            }
+            
+            .modal-content {
+                margin: 10% auto;
+                width: 95%;
+                padding: 20px;
+            }
+            
+            .upgrade-item {
+                flex-direction: column;
+                text-align: center;
+                gap: 10px;
+            }
+            
+            .upgrade-info {
+                text-align: center;
+            }
+            
+            .sound-toggle {
+                width: 50px;
+                height: 50px;
+                bottom: 10px;
+                right: 10px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            #game-area {
+                height: 350px;
+            }
+            
+            button {
+                padding: 12px 20px;
+                font-size: 1rem;
+            }
+            
+            .header-decoration {
+                display: none;
+            }
+            
+            .updates-board {
+                padding: 15px;
+            }
+            
+            .update-item h3 {
+                font-size: 1.1rem;
+            }
+            
+            .updates-tabs {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Основная игровая область -->
+        <div class="game-container">
+            <div class="container">
+                <header>
+                    <div class="header-decoration">💎👾🎮</div>
+                    <h1>🦹‍♂️ КЛИКЕР МОНСТРОВ 🦹‍♀️</h1>
+                    <p class="subtitle">Путешествие между измерениями!</p>
+                    <div class="dimension-indicator">🌌 ДРУГОЕ ИЗМЕРЕНИЕ 🌌</div>
+                </header>
+                
+                <div class="game-info">
+                    <div class="info-box">
+                        <h2>Очки</h2>
+                        <p id="score">0</p>
+                    </div>
+                    <div class="info-box">
+                        <h2>Уровень</h2>
+                        <p><span class="level-indicator" id="level">1</span></p>
+                    </div>
+                    <div class="info-box">
+                        <h2>Очков/клик</h2>
+                        <p id="points-per-click">1</p>
+                    </div>
+                    <div class="info-box">
+                        <h2>Измерение</h2>
+                        <p id="dimension-status">Обычное</p>
+                        <div class="cost-indicator" id="dimension-cost">Стоимость: 10000</div>
+                    </div>
+                </div>
+                
+                <div id="game-area"></div>
+                
+                <div class="main-controls">
+                    <button id="start-btn">Начать игру</button>
+                    <button id="upgrades-btn">⚡ Апгрейды</button>
+                    <button id="special-monsters-btn" disabled>💧 Особые Монстры (1000)</button>
+                    <button id="mineral-monsters-btn" disabled>⛏️ Минералы (2000)</button>
+                    <button id="reset-btn">Сбросить игру</button>
+                </div>
+                
+                <div class="dimension-controls">
+                    <button id="dimension-btn" disabled>🌌 Войти в измерение (10000)</button>
+                    <button id="exit-dimension-btn">🚪 Выйти из измерения</button>
+                </div>
+                
+                <div class="instructions">
+                    <h3>Как играть:</h3>
+                    <div class="instructions-content">
+                        <div class="monster-types">
+                            <h4>Обычные монстры:</h4>
+                            <ul>
+                                <li><span style="color:#2ecc71; font-weight:bold">Зелёный:</span> 1 очко</li>
+                                <li><span style="color:#3498db; font-weight:bold">Синий:</span> 2 очка</li>
+                                <li><span style="color:#9b59b6; font-weight:bold">Фиолетовый:</span> 3 очка</li>
+                                <li><span style="color:#e74c3c; font-weight:bold">Красный:</span> 5 очков</li>
+                                <li><span style="color:#f1c40f; font-weight:bold">Золотой:</span> 10 очков</li>
+                            </ul>
+                            
+                            <h4>Фрукты в другом измерении:</h4>
+                            <ul>
+                                <li><span style="color:#e74c3c; font-weight:bold">Яблоко:</span> 50 очков</li>
+                                <li><span style="color:#f1c40f; font-weight:bold">Банан:</span> 75 очков</li>
+                                <li><span style="color:#e67e22; font-weight:bold">Апельсин:</span> 100 очков</li>
+                                <li><span style="color:#9b59b6; font-weight:bold">Виноград:</span> 150 очков</li>
+                                <li><span style="color:#27ae60; font-weight:bold">Арбуз:</span> 200 очков</li>
+                            </ul>
+                        </div>
+                        <div class="game-rules">
+                            <h4>Правила игры:</h4>
+                            <ul>
+                                <li>Нажмите "Начать игру" для запуска бесконечной игры</li>
+                                <li>Кликайте по монстрам/фруктам для получения очков</li>
+                                <li>Нажмите "Апгрейды" для покупки улучшений</li>
+                                <li>Вход в другое измерение стоит 10000 очков (однократная покупка)</li>
+                                <li>После покупки можно свободно переключаться между измерениями</li>
+                                <li>В другом измерении появляются квадратные фрукты</li>
+                                <li>Фрукты дают намного больше очков, чем монстры</li>
+                                <li>Каждые 100 очков повышается уровень</li>
+                            </ul>
+                            
+                            <div style="margin-top: 20px; padding: 10px; background: rgba(255, 159, 67, 0.2); border-radius: 10px;">
+                                <strong>🌌 Стратегия:</strong> Накопите 10000 очков для покупки доступа к другому измерению, затем переключайтесь между измерениями для максимальной прибыли!
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Доска обновлений с вкладками -->
+        <div class="updates-board">
+            <h2>📰 ИНФОРМАЦИОННАЯ ПАНЕЛЬ</h2>
+            
+            <div class="updates-tabs">
+                <button class="tab-btn active" data-tab="quests">📅 Задания</button>
+                <button class="tab-btn" data-tab="updates">📰 Обновления</button>
+            </div>
+            
+            <!-- Вкладка с заданиями -->
+            <div id="quests-tab" class="tab-content active">
+                <div class="daily-quests-header">
+                    <h3 style="color: #ff9f43; margin: 0;">Ежедневные задания</h3>
+                    <div class="reset-timer" id="reset-timer">Обновление через: 24:00:00</div>
+                </div>
+                
+                <div id="quests-container">
+                    <!-- Задания будут добавляться динамически -->
+                </div>
+                
+                <div id="quests-status" class="quests-completed">
+                    <h4>Выполнено: <span id="completed-quests">0</span>/3 заданий</h4>
+                    <p id="quests-reward">Общая награда: 0 очков</p>
+                </div>
+            </div>
+            
+            <!-- Вкладка с обновлениями -->
+            <div id="updates-tab" class="tab-content">
+                <div class="update-item highlight-new">
+                    <h3>📅 Ежедневные задания</h3>
+                    <p>Новая система ежедневных заданий! Выполняйте 3 задания каждый день и получайте бонусные очки.</p>
+                    <div class="update-date">Обновление 2.1</div>
+                </div>
+                
+                <div class="update-item highlight-new">
+                    <h3>🌌 Новое измерение!</h3>
+                    <p>Открыт доступ к параллельному измерению! Купите его за 10000 очков и получите доступ к редким фруктам с повышенной наградой.</p>
+                    <p><strong>Особенности:</strong> Квадратные фрукты, 50-200 очков за клик, уникальная графика!</p>
+                    <div class="update-date">Обновление 2.0</div>
+                </div>
+                
+                <div class="update-item">
+                    <h3>⚡ Система улучшений</h3>
+                    <p>Добавлен магазин улучшений с 7 видами бустов. Увеличивайте силу клика, шанс критического удара и многое другое!</p>
+                    <div class="update-date">Обновление 1.8</div>
+                </div>
+                
+                <div class="update-item">
+                    <h3>⛏️ Минеральные монстры</h3>
+                    <p>Новые редкие монстры: Угольные, Железные, Алмазные и супер-редкие Аметистовые 2.0 с увеличенной наградой!</p>
+                    <div class="update-date">Обновление 1.5</div>
+                </div>
+                
+                <div class="update-item">
+                    <h3>💧 Особые монстры</h3>
+                    <p>Добавлены природные монстры: Водяные, Деревянные, Каменные и Земляные. Каждый дает уникальные бонусы!</p>
+                    <div class="update-date">Обновление 1.3</div>
+                </div>
+                
+                <div class="update-item">
+                    <h3>🎮 Автокликер</h3>
+                    <p>Новое улучшение "Автокликер" автоматически кликает по монстрам каждые 5 секунд!</p>
+                    <div class="update-date">Обновление 1.2</div>
+                </div>
+                
+                <div class="update-item">
+                    <h3>📊 Система уровней</h3>
+                    <p>Добавлена система уровней. Каждые 100 очков повышают ваш уровень и увеличивают скорость появления монстров.</p>
+                    <div class="update-date">Обновление 1.1</div>
+                </div>
+                
+                <div class="update-item">
+                    <h3>🔊 Звуковые эффекты</h3>
+                    <p>Добавлены уникальные звуки для каждого типа монстров и фруктов. Настраивайте громкость в правом нижнем углу.</p>
+                    <div class="update-date">Обновление 1.0.5</div>
+                </div>
+                
+                <div style="margin-top: 30px; padding: 15px; background: rgba(255, 159, 67, 0.1); border-radius: 10px; border: 1px solid rgba(255, 159, 67, 0.3);">
+                    <h4 style="color: #ff9f43; margin-bottom: 10px; text-align: center;">📅 Будущие обновления</h4>
+                    <ul style="font-size: 0.9rem; color: #a5b1c2; padding-left: 20px;">
+                        <li>Новые измерения с уникальными механиками</li>
+                        <li>Боссы и квесты</li>
+                        <li>Мультиплеер и рейтинги</li>
+                        <li>Недельные задания с большими наградами</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно апгрейдов -->
+    <div id="upgrades-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2>⚡ Магазин Апгрейдов</h2>
+            <div class="upgrades-list">
+                <div class="upgrade-item" id="double-points-upgrade">
+                    <div class="upgrade-info">
+                        <div class="upgrade-name">2X очков за клик <span class="bonus-indicator" id="double-points-status">Выкл</span></div>
+                        <div class="upgrade-description">Удваивает количество очков за каждый клик</div>
+                    </div>
+                    <div class="upgrade-cost" id="double-points-cost">1500</div>
+                    <button class="upgrade-btn" id="buy-double-points">Купить</button>
+                </div>
+                
+                <div class="upgrade-item" id="amethyst2-chance-upgrade">
+                    <div class="upgrade-info">
+                        <div class="upgrade-name">Шанс Аметиста 2.0 <span class="bonus-indicator" id="amethyst2-chance-status">2.5%</span></div>
+                        <div class="upgrade-description">Увеличивает шанс появления Аметиста 2.0 до 5%</div>
+                    </div>
+                    <div class="upgrade-cost" id="amethyst2-chance-cost">5000</div>
+                    <button class="upgrade-btn" id="buy-amethyst2-chance">Купить</button>
+                </div>
+                
+                <div class="upgrade-item" id="click-power-upgrade">
+                    <div class="upgrade-info">
+                        <div class="upgrade-name">Улучшение клика <span class="bonus-indicator" id="click-power-status">+1</span></div>
+                        <div class="upgrade-description">Увеличивает базовые очки за клик на 1</div>
+                    </div>
+                    <div class="upgrade-cost" id="click-power-cost">100</div>
+                    <button class="upgrade-btn" id="buy-click-power">Купить</button>
+                </div>
+                
+                <div class="upgrade-item" id="auto-clicker-upgrade">
+                    <div class="upgrade-info">
+                        <div class="upgrade-name">Автокликер <span class="bonus-indicator" id="auto-clicker-status">Выкл</span></div>
+                        <div class="upgrade-description">Автоматически кликает по монстрам каждые 5 секунд</div>
+                    </div>
+                    <div class="upgrade-cost" id="auto-clicker-cost">3000</div>
+                    <button class="upgrade-btn" id="buy-auto-clicker">Купить</button>
+                </div>
+                
+                <div class="upgrade-item" id="monster-magnet-upgrade">
+                    <div class="upgrade-info">
+                        <div class="upgrade-name">Магнит монстров <span class="bonus-indicator" id="monster-magnet-status">Выкл</span></div>
+                        <div class="upgrade-description">Монстры появляются ближе друг к другу</div>
+                    </div>
+                    <div class="upgrade-cost" id="monster-magnet-cost">1600</div>
+                    <button class="upgrade-btn" id="buy-monster-magnet">Купить</button>
+                </div>
+                
+                <div class="upgrade-item" id="critical-hit-upgrade">
+                    <div class="upgrade-info">
+                        <div class="upgrade-name">Критический удар <span class="bonus-indicator" id="critical-hit-status">5%</span></div>
+                        <div class="upgrade-description">Шанс 5% нанести критический удар (x3 очков)</div>
+                    </div>
+                    <div class="upgrade-cost" id="critical-hit-cost">2500</div>
+                    <button class="upgrade-btn" id="buy-critical-hit">Купить</button>
+                </div>
+                
+                <div class="upgrade-item" id="dimension-boost-upgrade">
+                    <div class="upgrade-info">
+                        <div class="upgrade-name">Буст измерения <span class="bonus-indicator" id="dimension-boost-status">Выкл</span></div>
+                        <div class="upgrade-description">Увеличивает очки в другом измерении на 100%</div>
+                    </div>
+                    <div class="upgrade-cost" id="dimension-boost-cost">8000</div>
+                    <button class="upgrade-btn" id="buy-dimension-boost">Купить</button>
+                </div>
+            </div>
+            
+            <div style="margin-top: 30px; padding: 15px; background: rgba(255, 255, 255, 0.1); border-radius: 10px;">
+                <h3 style="color: #ff9f43; margin-bottom: 10px;">Ваши активные улучшения:</h3>
+                <div id="active-upgrades-list">
+                    <p style="color: #a5b1c2;">У вас пока нет улучшений</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Кнопка включения/выключения звука -->
+    <div class="sound-toggle" id="sound-toggle">
+        🔊
+    </div>
+
+    <script>
+        // Элементы DOM
+        const gameArea = document.getElementById('game-area');
+        const scoreElement = document.getElementById('score');
+        const levelElement = document.getElementById('level');
+        const pointsPerClickElement = document.getElementById('points-per-click');
+        const dimensionStatusElement = document.getElementById('dimension-status');
+        const dimensionCostElement = document.getElementById('dimension-cost');
+        const startBtn = document.getElementById('start-btn');
+        const upgradesBtn = document.getElementById('upgrades-btn');
+        const specialMonstersBtn = document.getElementById('special-monsters-btn');
+        const mineralMonstersBtn = document.getElementById('mineral-monsters-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const dimensionBtn = document.getElementById('dimension-btn');
+        const exitDimensionBtn = document.getElementById('exit-dimension-btn');
+        const soundToggle = document.getElementById('sound-toggle');
+        const bodyElement = document.body;
+        
+        // Элементы модального окна
+        const upgradesModal = document.getElementById('upgrades-modal');
+        const closeModalBtn = document.querySelector('.close-modal');
+        const buyDoublePointsBtn = document.getElementById('buy-double-points');
+        const buyAmethyst2ChanceBtn = document.getElementById('buy-amethyst2-chance');
+        const buyClickPowerBtn = document.getElementById('buy-click-power');
+        const buyAutoClickerBtn = document.getElementById('buy-auto-clicker');
+        const buyMonsterMagnetBtn = document.getElementById('buy-monster-magnet');
+        const buyCriticalHitBtn = document.getElementById('buy-critical-hit');
+        const buyDimensionBoostBtn = document.getElementById('buy-dimension-boost');
+        const doublePointsCostElement = document.getElementById('double-points-cost');
+        const amethyst2ChanceCostElement = document.getElementById('amethyst2-chance-cost');
+        const clickPowerCostElement = document.getElementById('click-power-cost');
+        const autoClickerCostElement = document.getElementById('auto-clicker-cost');
+        const monsterMagnetCostElement = document.getElementById('monster-magnet-cost');
+        const criticalHitCostElement = document.getElementById('critical-hit-cost');
+        const dimensionBoostCostElement = document.getElementById('dimension-boost-cost');
+        const doublePointsStatusElement = document.getElementById('double-points-status');
+        const amethyst2ChanceStatusElement = document.getElementById('amethyst2-chance-status');
+        const clickPowerStatusElement = document.getElementById('click-power-status');
+        const autoClickerStatusElement = document.getElementById('auto-clicker-status');
+        const monsterMagnetStatusElement = document.getElementById('monster-magnet-status');
+        const criticalHitStatusElement = document.getElementById('critical-hit-status');
+        const dimensionBoostStatusElement = document.getElementById('dimension-boost-status');
+        const activeUpgradesListElement = document.getElementById('active-upgrades-list');
+        
+        // Элементы для заданий
+        const questsContainer = document.getElementById('quests-container');
+        const resetTimerElement = document.getElementById('reset-timer');
+        const completedQuestsElement = document.getElementById('completed-quests');
+        const questsRewardElement = document.getElementById('quests-reward');
+        
+        // Система вкладок
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+        
+        // Игровые переменные
+        let score = 0;
+        let gameActive = false;
+        let spawnInterval;
+        let basePointsPerClick = 1;
+        let pointsPerClick = 1;
+        let level = 1;
+        let entityCount = 0;
+        let specialMonstersActive = false;
+        let specialMonstersPurchased = false;
+        const SPECIAL_MONSTERS_COST = 1000;
+        let mineralMonstersActive = false;
+        let mineralMonstersPurchased = false;
+        const MINERAL_MONSTERS_COST = 2000;
+        let inOtherDimension = false;
+        let otherDimensionPurchased = false;
+        const OTHER_DIMENSION_COST = 10000;
+        
+        // Переменные апгрейдов
+        let doublePointsPurchased = false;
+        const DOUBLE_POINTS_COST = 1500;
+        let amethyst2ChanceUpgradePurchased = false;
+        const AMETHYST2_CHANCE_COST = 5000;
+        let amethyst2Chance = 2.5;
+        let clickPowerUpgrades = 0;
+        const CLICK_POWER_COST = 100;
+        let autoClickerPurchased = false;
+        const AUTO_CLICKER_COST = 3000;
+        let autoClickerInterval;
+        let monsterMagnetPurchased = false;
+        const MONSTER_MAGNET_COST = 1600;
+        let criticalHitPurchased = false;
+        const CRITICAL_HIT_COST = 2500;
+        let criticalHitChance = 5;
+        let dimensionBoostPurchased = false;
+        const DIMENSION_BOOST_COST = 8000;
+        let dimensionBoost = 1.0;
+        
+        // Система ежедневных заданий
+        let dailyQuests = [];
+        let completedQuests = [];
+        let questsProgress = {};
+        let lastQuestReset = Date.now();
+        const QUEST_RESET_INTERVAL = 24 * 60 * 60 * 1000; // 24 часа
+        
+        // Звуковые эффекты
+        let soundEnabled = true;
+        
+        // Инициализация системы заданий
+        function initQuests() {
+            // Проверяем, нужно ли обновить задания
+            const timeSinceLastReset = Date.now() - lastQuestReset;
+            
+            if (timeSinceLastReset > QUEST_RESET_INTERVAL || !localStorage.getItem('dailyQuests')) {
+                // Генерируем новые задания
+                generateDailyQuests();
+                lastQuestReset = Date.now();
+                questsProgress = {};
+                completedQuests = [];
+                saveQuestsData();
+            } else {
+                // Загружаем сохраненные задания
+                loadQuestsData();
+            }
+            
+            // Обновляем таймер
+            updateQuestTimer();
+            // Обновляем отображение заданий
+            updateQuestsDisplay();
+        }
+        
+        // Генерация ежедневных заданий
+        function generateDailyQuests() {
+            dailyQuests = [];
+            
+            // Список возможных заданий
+            const possibleQuests = [
+                {
+                    id: 'click_monsters',
+                    title: '👾 Уничтожить монстров',
+                    description: 'Кликните по 15 монстрам любого типа',
+                    target: 15,
+                    reward: 100,
+                    icon: '👾',
+                    type: 'click'
+                },
+                {
+                    id: 'collect_points',
+                    title: '💰 Собрать очки',
+                    description: 'Заработайте 500 очков за сессию',
+                    target: 500,
+                    reward: 200,
+                    icon: '💰',
+                    type: 'score'
+                },
+                {
+                    id: 'golden_monsters',
+                    title: '⭐ Поймать золотых',
+                    description: 'Кликните по 5 золотым монстрам',
+                    target: 5,
+                    reward: 150,
+                    icon: '⭐',
+                    type: 'gold'
+                },
+                {
+                    id: 'special_monsters',
+                    title: '💧 Особые монстры',
+                    description: 'Кликните по 10 особым монстрам',
+                    target: 10,
+                    reward: 250,
+                    icon: '💧',
+                    type: 'special'
+                },
+                {
+                    id: 'mineral_monsters',
+                    title: '⛏️ Минеральные монстры',
+                    description: 'Кликните по 5 минеральным монстрам',
+                    target: 5,
+                    reward: 300,
+                    icon: '⛏️',
+                    type: 'mineral'
+                },
+                {
+                    id: 'enter_dimension',
+                    title: '🌌 Посетить измерение',
+                    description: 'Перейдите в другое измерение 3 раза',
+                    target: 3,
+                    reward: 400,
+                    icon: '🌌',
+                    type: 'dimension'
+                },
+                {
+                    id: 'fruit_click',
+                    title: '🍎 Собрать фрукты',
+                    description: 'Кликните по 10 фруктам в другом измерении',
+                    target: 10,
+                    reward: 350,
+                    icon: '🍎',
+                    type: 'fruit'
+                },
+                {
+                    id: 'level_up',
+                    title: '📈 Повысить уровень',
+                    description: 'Повысьте свой уровень на 3 ступени',
+                    target: 3,
+                    reward: 180,
+                    icon: '📈',
+                    type: 'level'
+                },
+                {
+                    id: 'critical_hits',
+                    title: '💥 Критические удары',
+                    description: 'Совершите 8 критических ударов',
+                    target: 8,
+                    reward: 220,
+                    icon: '💥',
+                    type: 'critical'
+                },
+                {
+                    id: 'amethyst_hunt',
+                    title: '💎 Охота на Аметисты',
+                    description: 'Найдите 3 Аметиста 2.0',
+                    target: 3,
+                    reward: 500,
+                    icon: '💎',
+                    type: 'amethyst'
+                }
+            ];
+            
+            // Выбираем 3 случайных задания
+            const shuffled = [...possibleQuests].sort(() => 0.5 - Math.random());
+            dailyQuests = shuffled.slice(0, 3);
+            
+            // Инициализируем прогресс для новых заданий
+            dailyQuests.forEach(quest => {
+                if (!questsProgress[quest.id]) {
+                    questsProgress[quest.id] = 0;
+                }
+            });
+        }
+        
+        // Сохранение данных о заданиях
+        function saveQuestsData() {
+            const questsData = {
+                dailyQuests: dailyQuests,
+                questsProgress: questsProgress,
+                completedQuests: completedQuests,
+                lastQuestReset: lastQuestReset
+            };
+            localStorage.setItem('dailyQuests', JSON.stringify(questsData));
+        }
+        
+        // Загрузка данных о заданиях
+        function loadQuestsData() {
+            const savedData = localStorage.getItem('dailyQuests');
+            if (savedData) {
+                const questsData = JSON.parse(savedData);
+                dailyQuests = questsData.dailyQuests || [];
+                questsProgress = questsData.questsProgress || {};
+                completedQuests = questsData.completedQuests || [];
+                lastQuestReset = questsData.lastQuestReset || Date.now();
+            }
+        }
+        
+        // Обновление таймера заданий
+        function updateQuestTimer() {
+            const now = Date.now();
+            const timePassed = now - lastQuestReset;
+            const timeRemaining = QUEST_RESET_INTERVAL - timePassed;
+            
+            // Если время вышло, обновляем задания
+            if (timeRemaining <= 0) {
+                initQuests();
+                return;
+            }
+            
+            // Форматируем время
+            const hours = Math.floor(timeRemaining / (1000 * 60 * 60));
+            const minutes = Math.floor((timeRemaining % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((timeRemaining % (1000 * 60)) / 1000);
+            
+            // Обновляем отображение таймера
+            resetTimerElement.textContent = `Обновление через: ${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+        
+        // Обновление отображения заданий
+        function updateQuestsDisplay() {
+            if (!questsContainer) return;
+            
+            questsContainer.innerHTML = '';
+            
+            dailyQuests.forEach(quest => {
+                const progress = questsProgress[quest.id] || 0;
+                const isCompleted = completedQuests.includes(quest.id);
+                const progressPercent = Math.min((progress / quest.target) * 100, 100);
+                
+                const questElement = document.createElement('div');
+                questElement.className = 'quest-item';
+                
+                questElement.innerHTML = `
+                    <div class="quest-info">
+                        <div class="quest-title">
+                            <span>${quest.icon}</span>
+                            ${quest.title}
+                        </div>
+                        <div class="quest-reward">
+                            <span>${quest.reward}</span>
+                            <span>⚡</span>
+                        </div>
+                    </div>
+                    <div class="quest-description">
+                        ${quest.description}
+                    </div>
+                    <div class="quest-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${progressPercent}%"></div>
+                        </div>
+                        <div class="progress-text">${progress}/${quest.target}</div>
+                    </div>
+                    <button class="quest-btn ${isCompleted ? 'completed' : ''}" 
+                            data-quest-id="${quest.id}" 
+                            ${isCompleted ? 'disabled' : progress >= quest.target ? '' : 'disabled'}>
+                        ${isCompleted ? 'Задание выполнено!' : progress >= quest.target ? 'Получить награду' : 'Не выполнено'}
+                    </button>
+                    ${isCompleted ? '<div class="quest-status">✅ Награда получена</div>' : ''}
+                `;
+                
+                questsContainer.appendChild(questElement);
+            });
+            
+            // Добавляем обработчики событий для кнопок заданий
+            document.querySelectorAll('.quest-btn:not(:disabled)').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const questId = this.getAttribute('data-quest-id');
+                    claimQuestReward(questId);
+                });
+            });
+            
+            // Обновляем статистику заданий
+            updateQuestsStats();
+        }
+        
+        // Обновление статистики заданий
+        function updateQuestsStats() {
+            const completedCount = completedQuests.length;
+            const totalReward = dailyQuests
+                .filter(quest => completedQuests.includes(quest.id))
+                .reduce((sum, quest) => sum + quest.reward, 0);
+            
+            completedQuestsElement.textContent = completedCount;
+            questsRewardElement.textContent = `Общая награда: ${totalReward} очков`;
+        }
+        
+        // Получение награды за задание
+        function claimQuestReward(questId) {
+            const quest = dailyQuests.find(q => q.id === questId);
+            if (!quest || completedQuests.includes(questId)) return;
+            
+            // Добавляем награду
+            score += quest.reward;
+            completedQuests.push(questId);
+            
+            // Сохраняем данные
+            saveQuestsData();
+            
+            // Обновляем UI
+            updateUI();
+            updateQuestsDisplay();
+            
+            // Эффект получения награды
+            showPurchaseEffect(`🎉 Награда: ${quest.reward} очков!`);
+            playSound('purchase');
+        }
+        
+        // Обновление прогресса заданий
+        function updateQuestProgress(type, amount = 1) {
+            if (!gameActive) return;
+            
+            let updated = false;
+            
+            dailyQuests.forEach(quest => {
+                // Пропускаем выполненные задания
+                if (completedQuests.includes(quest.id)) return;
+                
+                // Проверяем тип задания и обновляем прогресс
+                if (quest.type === type) {
+                    if (!questsProgress[quest.id]) {
+                        questsProgress[quest.id] = 0;
+                    }
+                    
+                    const oldProgress = questsProgress[quest.id];
+                    questsProgress[quest.id] = Math.min(oldProgress + amount, quest.target);
+                    
+                    if (questsProgress[quest.id] !== oldProgress) {
+                        updated = true;
+                    }
+                }
+            });
+            
+            // Если прогресс изменился, обновляем отображение и сохраняем
+            if (updated) {
+                updateQuestsDisplay();
+                saveQuestsData();
+            }
+        }
+        
+        // Создаем простой звук клика
+        function createClickSound() {
+            const context = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = context.createOscillator();
+            const gainNode = context.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(context.destination);
+            
+            oscillator.frequency.value = 800;
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.3, context.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, context.currentTime + 0.1);
+            
+            oscillator.start(context.currentTime);
+            oscillator.stop(context.currentTime + 0.1);
+        }
+        
+        function createButtonSound() {
+            const context = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = context.createOscillator();
+            const gainNode = context.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(context.destination);
+            
+            oscillator.frequency.value = 600;
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.2, context.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, context.currentTime + 0.2);
+            
+            oscillator.start(context.currentTime);
+            oscillator.stop(context.currentTime + 0.2);
+        }
+        
+        function createPurchaseSound() {
+            const context = new (window.AudioContext || window.webkitAudioContext)();
+            
+            for (let i = 0; i < 3; i++) {
+                const oscillator = context.createOscillator();
+                const gainNode = context.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(context.destination);
+                
+                oscillator.frequency.value = 400 + i * 200;
+                oscillator.type = i === 0 ? 'sine' : 'triangle';
+                
+                gainNode.gain.setValueAtTime(0.1, context.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, context.currentTime + 0.3);
+                
+                oscillator.start(context.currentTime);
+                oscillator.stop(context.currentTime + 0.3);
+            }
+        }
+        
+        function createMonsterSound(pitch = 1.0) {
+            const context = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = context.createOscillator();
+            const gainNode = context.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(context.destination);
+            
+            oscillator.frequency.value = 300 * pitch;
+            oscillator.type = 'sawtooth';
+            
+            gainNode.gain.setValueAtTime(0.15, context.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, context.currentTime + 0.15);
+            
+            oscillator.start(context.currentTime);
+            oscillator.stop(context.currentTime + 0.15);
+        }
+        
+        function createFruitSound(pitch = 1.0) {
+            const context = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = context.createOscillator();
+            const gainNode = context.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(context.destination);
+            
+            oscillator.frequency.value = 500 * pitch;
+            oscillator.type = 'triangle';
+            
+            gainNode.gain.setValueAtTime(0.2, context.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, context.currentTime + 0.2);
+            
+            oscillator.start(context.currentTime);
+            oscillator.stop(context.currentTime + 0.2);
+        }
+        
+        // Воспроизведение звуков
+        function playSound(soundType, pitch = 1.0) {
+            if (!soundEnabled) return;
+            
+            try {
+                switch(soundType) {
+                    case 'click':
+                        createClickSound();
+                        break;
+                    case 'button':
+                        createButtonSound();
+                        break;
+                    case 'purchase':
+                        createPurchaseSound();
+                        break;
+                    case 'monster':
+                        createMonsterSound(pitch);
+                        break;
+                    case 'fruit':
+                        createFruitSound(pitch);
+                        break;
+                }
+            } catch (e) {
+                console.log("Не удалось воспроизвести звук:", e);
+            }
+        }
+        
+        // Базовые типы монстров с цветами
+        const basicMonsterTypes = [
+            { 
+                name: "Зелёный", 
+                color: "#2ecc71", 
+                points: 1, 
+                size: 70, 
+                speed: 1500, 
+                class: "green-monster",
+                eyeColor: "#ffffff",
+                soundPitch: 1.0,
+                type: "monster"
+            },
+            { 
+                name: "Синий", 
+                color: "#3498db", 
+                points: 2, 
+                size: 60, 
+                speed: 1200, 
+                class: "blue-monster",
+                eyeColor: "#ffffff",
+                soundPitch: 1.2,
+                type: "monster"
+            },
+            { 
+                name: "Фиолетовый", 
+                color: "#9b59b6", 
+                points: 3, 
+                size: 80, 
+                speed: 1800, 
+                class: "purple-monster",
+                eyeColor: "#ffffff",
+                soundPitch: 1.4,
+                type: "monster"
+            },
+            { 
+                name: "Красный", 
+                color: "#e74c3c", 
+                points: 5, 
+                size: 90, 
+                speed: 2000, 
+                class: "red-monster",
+                eyeColor: "#ffffff",
+                soundPitch: 0.8,
+                type: "monster"
+            },
+            { 
+                name: "Золотой", 
+                color: "#f1c40f", 
+                points: 10, 
+                size: 75, 
+                speed: 1000, 
+                class: "gold-monster",
+                eyeColor: "#000000",
+                soundPitch: 1.6,
+                type: "monster"
+            }
+        ];
+        
+        // Особые типы монстров (природа)
+        const specialMonsterTypes = [
+            { 
+                name: "Водяной", 
+                color: "#3498db", 
+                points: 15, 
+                size: 85, 
+                speed: 1600, 
+                class: "water-monster",
+                eyeColor: "#ffffff",
+                soundPitch: 0.9,
+                type: "monster"
+            },
+            { 
+                name: "Деревянный", 
+                color: "#8b4513", 
+                points: 7, 
+                size: 85, 
+                speed: 1600, 
+                class: "wooden-monster",
+                eyeColor: "#ffffff",
+                soundPitch: 0.7,
+                type: "monster"
+            },
+            { 
+                name: "Каменный", 
+                color: "#7f8c8d", 
+                points: 9, 
+                size: 80, 
+                speed: 1700, 
+                class: "stone-monster",
+                eyeColor: "#ffffff",
+                soundPitch: 0.6,
+                type: "monster"
+            },
+            { 
+                name: "Земляной", 
+                color: "#27ae60", 
+                points: 8, 
+                size: 75, 
+                speed: 1400, 
+                class: "earth-monster",
+                eyeColor: "#ffffff",
+                soundPitch: 0.9,
+                type: "monster"
+            }
+        ];
+        
+        // Минеральные типы монстров
+        const mineralMonsterTypes = [
+            { 
+                name: "Угольный", 
+                color: "#2c3e50", 
+                points: 25, 
+                size: 85, 
+                speed: 1400, 
+                class: "coal-monster",
+                eyeColor: "#ffffff",
+                soundPitch: 0.5,
+                type: "monster"
+            },
+            { 
+                name: "Железный", 
+                color: "#7f8c8d", 
+                points: 40, 
+                size: 90, 
+                speed: 1300, 
+                class: "iron-monster",
+                eyeColor: "#ffffff",
+                soundPitch: 0.7,
+                type: "monster"
+            },
+            { 
+                name: "Алмазный", 
+                color: "#85c1e9", 
+                points: 75, 
+                size: 95, 
+                speed: 1200, 
+                class: "diamond-monster",
+                eyeColor: "#ffffff",
+                soundPitch: 1.5,
+                type: "monster"
+            },
+            { 
+                name: "Аметистовый 2.0", 
+                color: "#9b59b6", 
+                points: 150, 
+                size: 110, 
+                speed: 1100, 
+                class: "amethyst2-monster",
+                eyeColor: "#ffffff",
+                soundPitch: 2.0,
+                type: "monster"
+            }
+        ];
+        
+        // Фрукты для другого измерения
+        const fruitTypes = [
+            { 
+                name: "Яблоко", 
+                emoji: "🍎",
+                points: 50, 
+                size: 80, 
+                speed: 1800, 
+                class: "apple-fruit",
+                eyeColor: "#ffffff",
+                soundPitch: 1.0,
+                type: "fruit"
+            },
+            { 
+                name: "Банан", 
+                emoji: "🍌",
+                points: 75, 
+                size: 90, 
+                speed: 1600, 
+                class: "banana-fruit",
+                eyeColor: "#ffffff",
+                soundPitch: 1.1,
+                type: "fruit"
+            },
+            { 
+                name: "Апельсин", 
+                emoji: "🍊",
+                points: 100, 
+                size: 85, 
+                speed: 1700, 
+                class: "orange-fruit",
+                eyeColor: "#ffffff",
+                soundPitch: 1.2,
+                type: "fruit"
+            },
+            { 
+                name: "Виноград", 
+                emoji: "🍇",
+                points: 150, 
+                size: 75, 
+                speed: 1500, 
+                class: "grape-fruit",
+                eyeColor: "#ffffff",
+                soundPitch: 1.3,
+                type: "fruit"
+            },
+            { 
+                name: "Арбуз", 
+                emoji: "🍉",
+                points: 200, 
+                size: 100, 
+                speed: 1400, 
+                class: "watermelon-fruit",
+                eyeColor: "#ffffff",
+                soundPitch: 0.9,
+                type: "fruit"
+            },
+            { 
+                name: "Клубника", 
+                emoji: "🍓",
+                points: 125, 
+                size: 70, 
+                speed: 1600, 
+                class: "strawberry-fruit",
+                eyeColor: "#ffffff",
+                soundPitch: 1.4,
+                type: "fruit"
+            },
+            { 
+                name: "Ананас", 
+                emoji: "🍍",
+                points: 175, 
+                size: 95, 
+                speed: 1300, 
+                class: "pineapple-fruit",
+                eyeColor: "#ffffff",
+                soundPitch: 0.8,
+                type: "fruit"
+            }
+        ];
+        
+        // Инициализация игры
+        function initGame() {
+            score = 0;
+            pointsPerClick = 1;
+            basePointsPerClick = 1;
+            level = 1;
+            specialMonstersActive = false;
+            specialMonstersPurchased = false;
+            mineralMonstersActive = false;
+            mineralMonstersPurchased = false;
+            inOtherDimension = false;
+            otherDimensionPurchased = false;
+            entityCount = 0;
+            
+            // Сброс апгрейдов
+            doublePointsPurchased = false;
+            amethyst2ChanceUpgradePurchased = false;
+            amethyst2Chance = 2.5;
+            clickPowerUpgrades = 0;
+            autoClickerPurchased = false;
+            monsterMagnetPurchased = false;
+            criticalHitPurchased = false;
+            criticalHitChance = 5;
+            dimensionBoostPurchased = false;
+            dimensionBoost = 1.0;
+            
+            // Остановка автокликера
+            if (autoClickerInterval) {
+                clearInterval(autoClickerInterval);
+                autoClickerInterval = null;
+            }
+            
+            // Сброс измерения
+            bodyElement.classList.remove('other-dimension');
+            dimensionBtn.style.display = 'block';
+            exitDimensionBtn.style.display = 'none';
+            dimensionBtn.disabled = true;
+            
+            updateUI();
+            clearGameArea();
+            updateUpgradesUI();
+            updateActiveUpgradesList();
+            startBtn.disabled = false;
+            specialMonstersBtn.disabled = true;
+            mineralMonstersBtn.disabled = true;
+            specialMonstersBtn.classList.remove("active-special");
+            mineralMonstersBtn.classList.remove("active-special");
+            
+            // Инициализация заданий
+            initQuests();
+        }
+        
+        // Начать игру
+        function startGame() {
+            if (gameActive) return;
+            
+            playSound('button');
+            gameActive = true;
+            startBtn.disabled = true;
+            
+            // Разблокируем кнопки, если набрано достаточно очков
+            updateButtons();
+            
+            // Запускаем автокликер, если куплен
+            if (autoClickerPurchased) {
+                startAutoClicker();
+            }
+            
+            // Создание сущностей
+            spawnInterval = setInterval(spawnEntity, 800);
+            
+            // Первая сущность
+            setTimeout(spawnEntity, 300);
+        }
+        
+        // Создание сущности (монстра или фрукта)
+        function spawnEntity() {
+            if (!gameActive) return;
+            
+            let entityType;
+            
+            if (inOtherDimension) {
+                // В другом измерении - только фрукты
+                const randomIndex = Math.floor(Math.random() * fruitTypes.length);
+                entityType = fruitTypes[randomIndex];
+            } else {
+                // В обычном измерении - монстры
+                let monsterPool = [...basicMonsterTypes];
+                
+                // Добавляем особых монстров, если куплены
+                if (specialMonstersActive) {
+                    monsterPool = [...monsterPool, ...specialMonsterTypes];
+                }
+                
+                // Добавляем минеральных монстров, если куплены
+                if (mineralMonstersActive) {
+                    monsterPool = [...monsterPool, ...mineralMonsterTypes];
+                }
+                
+                // Проверяем шанс появления Аметиста 2.0 (если минералы активны)
+                if (mineralMonstersActive) {
+                    const amethyst2Roll = Math.random() * 100;
+                    if (amethyst2Roll <= amethyst2Chance) {
+                        entityType = mineralMonsterTypes.find(m => m.name === "Аметистовый 2.0");
+                    } else {
+                        // Выбираем случайного монстра из всех доступных
+                        const allMonsters = monsterPool.filter(m => m.name !== "Аметистовый 2.0");
+                        const randomIndex = Math.floor(Math.random() * allMonsters.length);
+                        entityType = allMonsters[randomIndex];
+                    }
+                } else {
+                    // Выбираем случайного монстра из доступных
+                    const randomIndex = Math.floor(Math.random() * monsterPool.length);
+                    entityType = monsterPool[randomIndex];
+                }
+            }
+            
+            // Создаем элемент сущности
+            const entity = document.createElement('div');
+            entity.className = entityType.type === 'fruit' ? `fruit ${entityType.class}` : `monster ${entityType.class}`;
+            entity.id = `${entityType.type}-${entityCount++}`;
+            
+            // Случайная позиция в игровой области
+            const maxX = gameArea.clientWidth - entityType.size;
+            const maxY = gameArea.clientHeight - entityType.size;
+            
+            let posX, posY;
+            
+            // Если куплен магнит монстров и мы в обычном измерении
+            if (monsterMagnetPurchased && !inOtherDimension) {
+                const centerX = gameArea.clientWidth / 2;
+                const centerY = gameArea.clientHeight / 2;
+                const magnetRange = 150;
+                
+                posX = centerX - magnetRange/2 + Math.random() * magnetRange;
+                posY = centerY - magnetRange/2 + Math.random() * magnetRange;
+                
+                // Ограничиваем позицию в пределах игровой области
+                posX = Math.max(0, Math.min(posX, maxX));
+                posY = Math.max(0, Math.min(posY, maxY));
+            } else {
+                posX = Math.floor(Math.random() * maxX);
+                posY = Math.floor(Math.random() * maxY);
+            }
+            
+            // Настройка внешнего вида
+            entity.style.width = `${entityType.size}px`;
+            entity.style.height = `${entityType.size}px`;
+            entity.style.left = `${posX}px`;
+            entity.style.top = `${posY}px`;
+            
+            // Для фруктов
+            if (entityType.type === 'fruit') {
+                entity.innerHTML = `
+                    <div style="font-size: 2rem; margin-bottom: 5px;">${entityType.emoji}</div>
+                    <div class="fruit-type">${entityType.name}</div>
+                `;
+            }
+            // Для Аметиста 2.0
+            else if (entityType.name === "Аметистовый 2.0") {
+                entity.style.boxShadow = "0 0 20px rgba(155, 89, 182, 0.9), inset 0 0 15px rgba(255, 255, 255, 0.4)";
+                entity.innerHTML = `
+                    <div class="monster-eyes">
+                        <div class="monster-eye" style="background: ${entityType.eyeColor}; box-shadow: 0 0 8px #fff;"></div>
+                        <div class="monster-eye" style="background: ${entityType.eyeColor}; box-shadow: 0 0 8px #fff;"></div>
+                    </div>
+                    <div class="monster-mouth" style="background: ${entityType.eyeColor}; box-shadow: 0 0 8px #fff;"></div>
+                    <div class="monster-type monster-special">${entityType.name} 💎✨</div>
+                `;
+            }
+            // Для алмазного монстра
+            else if (entityType.class.includes('diamond')) {
+                entity.style.boxShadow = "0 0 15px rgba(133, 193, 233, 0.8), inset 0 0 10px rgba(255, 255, 255, 0.3)";
+                entity.innerHTML = `
+                    <div class="monster-eyes">
+                        <div class="monster-eye" style="background: ${entityType.eyeColor}; box-shadow: 0 0 5px #fff;"></div>
+                        <div class="monster-eye" style="background: ${entityType.eyeColor}; box-shadow: 0 0 5px #fff;"></div>
+                    </div>
+                    <div class="monster-mouth" style="background: ${entityType.eyeColor}"></div>
+                    <div class="monster-type">${entityType.name}</div>
+                `;
+            }
+            // Для остальных монстров
+            else {
+                entity.innerHTML = `
+                    <div class="monster-eyes">
+                        <div class="monster-eye" style="background: ${entityType.eyeColor}"></div>
+                        <div class="monster-eye" style="background: ${entityType.eyeColor}"></div>
+                    </div>
+                    <div class="monster-mouth" style="background: ${entityType.eyeColor}"></div>
+                    <div class="monster-type">${entityType.name}</div>
+                `;
+            }
+            
+            // Обработчик клика
+            entity.addEventListener('click', () => {
+                if (!gameActive) return;
+                
+                // Воспроизводим звук
+                if (entityType.type === 'fruit') {
+                    playSound('fruit', entityType.soundPitch);
+                } else {
+                    playSound('monster', entityType.soundPitch);
+                }
+                
+                // Обновляем прогресс заданий
+                updateQuestProgress('click', 1);
+                
+                // Проверяем тип монстра для специальных заданий
+                if (entityType.type === 'monster') {
+                    if (entityType.name === "Золотой") {
+                        updateQuestProgress('gold', 1);
+                    }
+                    if (specialMonsterTypes.some(m => m.name === entityType.name)) {
+                        updateQuestProgress('special', 1);
+                    }
+                    if (mineralMonsterTypes.some(m => m.name === entityType.name)) {
+                        updateQuestProgress('mineral', 1);
+                    }
+                    if (entityType.name === "Аметистовый 2.0") {
+                        updateQuestProgress('amethyst', 1);
+                    }
+                } else if (entityType.type === 'fruit') {
+                    updateQuestProgress('fruit', 1);
+                }
+                
+                // Базовые очки за сущность
+                let pointsEarned = entityType.points;
+                
+                // Применяем буст для другого измерения, если куплен
+                if (dimensionBoostPurchased && inOtherDimension) {
+                    pointsEarned = Math.floor(pointsEarned * dimensionBoost);
+                }
+                
+                // Добавляем улучшение клика
+                pointsEarned += pointsPerClick;
+                
+                // Проверяем критический удар
+                let isCritical = false;
+                if (criticalHitPurchased && Math.random() * 100 < criticalHitChance) {
+                    pointsEarned *= 3;
+                    isCritical = true;
+                    updateQuestProgress('critical', 1);
+                }
+                
+                // Применяем удвоение очков, если куплено
+                if (doublePointsPurchased) {
+                    pointsEarned *= 2;
+                }
+                
+                // Добавляем очки
+                score += pointsEarned;
+                
+                // Обновляем задание по очкам
+                updateQuestProgress('score', pointsEarned);
+                
+                // Проверяем повышение уровня
+                const oldLevel = level;
+                const newLevel = Math.floor(score / 100) + 1;
+                if (newLevel > level) {
+                    level = newLevel;
+                    // Увеличиваем скорость появления сущностей с уровнем
+                    clearInterval(spawnInterval);
+                    const baseSpeed = inOtherDimension ? 600 : 800;
+                    spawnInterval = setInterval(spawnEntity, Math.max(200, baseSpeed - level * 50));
+                    
+                    // Обновляем задание по уровням
+                    const levelIncrease = newLevel - oldLevel;
+                    if (levelIncrease > 0) {
+                        updateQuestProgress('level', levelIncrease);
+                    }
+                }
+                
+                // Обновляем кнопки
+                updateButtons();
+                
+                // Эффект при клике
+                entity.style.transform = 'scale(0.8)';
+                entity.style.opacity = '0.7';
+                
+                // Показываем количество очков
+                const pointsPopup = document.createElement('div');
+                pointsPopup.textContent = `+${pointsEarned}`;
+                pointsPopup.style.position = 'absolute';
+                
+                // Выбираем цвет в зависимости от типа сущности
+                if (isCritical) {
+                    pointsPopup.style.color = '#ff0000';
+                    pointsPopup.style.textShadow = '0 0 5px #ff0000';
+                } else if (entityType.type === 'fruit') {
+                    pointsPopup.style.color = '#f7dc6f';
+                    pointsPopup.style.textShadow = '0 0 5px #f7dc6f';
+                } else if (entityType.name === 'Аметистовый 2.0') {
+                    pointsPopup.style.color = '#d7bde2';
+                    pointsPopup.style.textShadow = '0 0 5px #9b59b6';
+                } else if (entityType.class.includes('diamond')) {
+                    pointsPopup.style.color = '#85c1e9';
+                    pointsPopup.style.textShadow = '0 0 5px #85c1e9';
+                } else if (entityType.class.includes('gold')) {
+                    pointsPopup.style.color = '#f1c40f';
+                    pointsPopup.style.textShadow = '1px 1px 2px black';
+                } else {
+                    pointsPopup.style.color = '#ff9f43';
+                    pointsPopup.style.textShadow = '1px 1px 2px black';
+                }
+                
+                pointsPopup.style.fontWeight = 'bold';
+                pointsPopup.style.fontSize = isCritical ? '1.6rem' : 
+                                            entityType.type === 'fruit' ? '1.5rem' :
+                                            entityType.name === 'Аметистовый 2.0' ? '1.5rem' : 
+                                            entityType.class.includes('diamond') ? '1.4rem' : '1.2rem';
+                pointsPopup.style.top = `${-25}px`;
+                pointsPopup.style.left = '50%';
+                pointsPopup.style.transform = 'translateX(-50%)';
+                pointsPopup.style.pointerEvents = 'none';
+                
+                // Для крита добавляем особый эффект
+                if (isCritical) {
+                    pointsPopup.style.animation = 'glow 0.5s infinite alternate';
+                    pointsPopup.innerHTML = `💥 КРИТ! +${pointsEarned} 💥`;
+                }
+                // Для фруктов
+                else if (entityType.type === 'fruit') {
+                    pointsPopup.style.animation = 'glow 1s infinite alternate';
+                }
+                // Для Аметиста 2.0
+                else if (entityType.name === 'Аметистовый 2.0') {
+                    pointsPopup.style.animation = 'glow 1s infinite alternate';
+                    pointsPopup.innerHTML = `💎✨ +${pointsEarned} 💎✨`;
+                }
+                
+                entity.appendChild(pointsPopup);
+                
+                // Удаляем сущность через короткое время
+                setTimeout(() => {
+                    if (entity.parentNode) {
+                        gameArea.removeChild(entity);
+                    }
+                }, 300);
+                
+                updateUI();
+            });
+            
+            // Автоматическое удаление сущности через некоторое время
+            setTimeout(() => {
+                if (entity.parentNode) {
+                    entity.style.opacity = '0.5';
+                    setTimeout(() => {
+                        if (entity.parentNode) {
+                            gameArea.removeChild(entity);
+                        }
+                    }, 300);
+                }
+            }, entityType.speed);
+            
+            // Добавляем сущность в игровую область
+            gameArea.appendChild(entity);
+        }
+        
+        // Автокликер
+        function startAutoClicker() {
+            if (!autoClickerPurchased || !gameActive) return;
+            
+            autoClickerInterval = setInterval(() => {
+                if (!gameActive) return;
+                
+                // Находим все сущности на экране
+                const entities = document.querySelectorAll('.monster, .fruit');
+                if (entities.length > 0) {
+                    // Кликаем по случайной сущности
+                    const randomEntity = entities[Math.floor(Math.random() * entities.length)];
+                    randomEntity.click();
+                    
+                    // Эффект автоклика
+                    randomEntity.style.boxShadow = '0 0 10px #3498db';
+                    setTimeout(() => {
+                        randomEntity.style.boxShadow = '';
+                    }, 200);
+                }
+            }, 5000);
+        }
+        
+        // Обновление всех кнопок
+        function updateButtons() {
+            if (!gameActive) return;
+            
+            // Особые монстры
+            const canAffordSpecial = score >= SPECIAL_MONSTERS_COST && !specialMonstersPurchased;
+            specialMonstersBtn.disabled = !canAffordSpecial;
+            
+            if (specialMonstersActive) {
+                specialMonstersBtn.innerHTML = "💧 Особые Монстры (Активно)";
+                specialMonstersBtn.classList.add("active-special");
+            } else if (specialMonstersPurchased) {
+                specialMonstersBtn.innerHTML = "💧 Особые Монстры (Куплено)";
+                specialMonstersBtn.disabled = true;
+            } else {
+                specialMonstersBtn.innerHTML = `💧 Особые Монстры (${SPECIAL_MONSTERS_COST})`;
+            }
+            
+            // Минеральные монстры
+            const canAffordMineral = score >= MINERAL_MONSTERS_COST && !mineralMonstersPurchased;
+            mineralMonstersBtn.disabled = !canAffordMineral;
+            
+            if (mineralMonstersActive) {
+                mineralMonstersBtn.innerHTML = "⛏️ Минералы (Активно)";
+                mineralMonstersBtn.classList.add("active-special");
+            } else if (mineralMonstersPurchased) {
+                mineralMonstersBtn.innerHTML = "⛏️ Минералы (Куплено)";
+                mineralMonstersBtn.disabled = true;
+            } else {
+                mineralMonstersBtn.innerHTML = `⛏️ Минералы (${MINERAL_MONSTERS_COST})`;
+            }
+            
+            // Другое измерение
+            if (inOtherDimension) {
+                // В другом измерении - показываем кнопку выхода
+                dimensionBtn.style.display = 'none';
+                exitDimensionBtn.style.display = 'block';
+                dimensionBtn.disabled = true;
+            } else if (otherDimensionPurchased) {
+                // Измерение куплено, мы в обычном мире - показываем кнопку входа
+                dimensionBtn.style.display = 'block';
+                exitDimensionBtn.style.display = 'none';
+                dimensionBtn.disabled = false;
+                dimensionBtn.innerHTML = "🌌 Войти в измерение";
+            } else {
+                // Измерение еще не куплено
+                const canAffordDimension = score >= OTHER_DIMENSION_COST;
+                dimensionBtn.disabled = !canAffordDimension;
+                dimensionBtn.innerHTML = `🌌 Купить измерение (${OTHER_DIMENSION_COST})`;
+            }
+        }
+        
+        // Обновление интерфейса
+        function updateUI() {
+            scoreElement.textContent = score;
+            levelElement.textContent = level;
+            pointsPerClickElement.textContent = pointsPerClick;
+            
+            if (inOtherDimension) {
+                dimensionStatusElement.textContent = "Другое 🌌";
+                dimensionStatusElement.style.color = "#f7dc6f";
+            } else {
+                dimensionStatusElement.textContent = "Обычное";
+                dimensionStatusElement.style.color = "#fff";
+            }
+            
+            dimensionCostElement.textContent = otherDimensionPurchased ? "Куплено" : `Стоимость: ${OTHER_DIMENSION_COST}`;
+            
+            // Обновляем кнопки
+            updateButtons();
+        }
+        
+        // Обновление интерфейса апгрейдов
+        function updateUpgradesUI() {
+            // Обновляем статусы
+            doublePointsStatusElement.textContent = doublePointsPurchased ? "Вкл" : "Выкл";
+            amethyst2ChanceStatusElement.textContent = `${amethyst2Chance}%`;
+            clickPowerStatusElement.textContent = `+${clickPowerUpgrades}`;
+            autoClickerStatusElement.textContent = autoClickerPurchased ? "Вкл" : "Выкл";
+            monsterMagnetStatusElement.textContent = monsterMagnetPurchased ? "Вкл" : "Выкл";
+            criticalHitStatusElement.textContent = criticalHitPurchased ? `${criticalHitChance}%` : "Выкл";
+            dimensionBoostStatusElement.textContent = dimensionBoostPurchased ? "100%" : "Выкл";
+            
+            // Обновляем стоимость
+            doublePointsCostElement.textContent = doublePointsPurchased ? "Куплено" : DOUBLE_POINTS_COST;
+            amethyst2ChanceCostElement.textContent = amethyst2ChanceUpgradePurchased ? "Куплено" : AMETHYST2_CHANCE_COST;
+            clickPowerCostElement.textContent = CLICK_POWER_COST + clickPowerUpgrades * 50;
+            autoClickerCostElement.textContent = autoClickerPurchased ? "Куплено" : AUTO_CLICKER_COST;
+            monsterMagnetCostElement.textContent = monsterMagnetPurchased ? "Куплено" : MONSTER_MAGNET_COST;
+            criticalHitCostElement.textContent = criticalHitPurchased ? "Куплено" : CRITICAL_HIT_COST;
+            dimensionBoostCostElement.textContent = dimensionBoostPurchased ? "Куплено" : DIMENSION_BOOST_COST;
+            
+            // Обновляем кнопки
+            buyDoublePointsBtn.disabled = doublePointsPurchased || score < DOUBLE_POINTS_COST;
+            buyDoublePointsBtn.textContent = doublePointsPurchased ? "Куплено" : "Купить";
+            buyDoublePointsBtn.className = doublePointsPurchased ? "upgrade-btn purchased" : "upgrade-btn";
+            
+            buyAmethyst2ChanceBtn.disabled = amethyst2ChanceUpgradePurchased || score < AMETHYST2_CHANCE_COST;
+            buyAmethyst2ChanceBtn.textContent = amethyst2ChanceUpgradePurchased ? "Куплено" : "Купить";
+            buyAmethyst2ChanceBtn.className = amethyst2ChanceUpgradePurchased ? "upgrade-btn purchased" : "upgrade-btn";
+            
+            buyClickPowerBtn.disabled = score < (CLICK_POWER_COST + clickPowerUpgrades * 50);
+            buyClickPowerBtn.textContent = "Купить";
+            
+            buyAutoClickerBtn.disabled = autoClickerPurchased || score < AUTO_CLICKER_COST;
+            buyAutoClickerBtn.textContent = autoClickerPurchased ? "Куплено" : "Купить";
+            buyAutoClickerBtn.className = autoClickerPurchased ? "upgrade-btn purchased" : "upgrade-btn";
+            
+            buyMonsterMagnetBtn.disabled = monsterMagnetPurchased || score < MONSTER_MAGNET_COST;
+            buyMonsterMagnetBtn.textContent = monsterMagnetPurchased ? "Куплено" : "Купить";
+            buyMonsterMagnetBtn.className = monsterMagnetPurchased ? "upgrade-btn purchased" : "upgrade-btn";
+            
+            buyCriticalHitBtn.disabled = criticalHitPurchased || score < CRITICAL_HIT_COST;
+            buyCriticalHitBtn.textContent = criticalHitPurchased ? "Куплено" : "Купить";
+            buyCriticalHitBtn.className = criticalHitPurchased ? "upgrade-btn purchased" : "upgrade-btn";
+            
+            buyDimensionBoostBtn.disabled = dimensionBoostPurchased || score < DIMENSION_BOOST_COST;
+            buyDimensionBoostBtn.textContent = dimensionBoostPurchased ? "Куплено" : "Купить";
+            buyDimensionBoostBtn.className = dimensionBoostPurchased ? "upgrade-btn purchased" : "upgrade-btn";
+        }
+        
+        // Обновление списка активных улучшений
+        function updateActiveUpgradesList() {
+            let activeUpgradesHTML = "";
+            
+            if (doublePointsPurchased) {
+                activeUpgradesHTML += `<p>✅ 2X очков за клик</p>`;
+            }
+            
+            if (amethyst2ChanceUpgradePurchased) {
+                activeUpgradesHTML += `<p>✅ Шанс Аметиста 2.0 (5%)</p>`;
+            }
+            
+            if (clickPowerUpgrades > 0) {
+                activeUpgradesHTML += `<p>✅ Улучшение клика (уровень ${clickPowerUpgrades})</p>`;
+            }
+            
+            if (autoClickerPurchased) {
+                activeUpgradesHTML += `<p>✅ Автокликер</p>`;
+            }
+            
+            if (monsterMagnetPurchased) {
+                activeUpgradesHTML += `<p>✅ Магнит монстров</p>`;
+            }
+            
+            if (criticalHitPurchased) {
+                activeUpgradesHTML += `<p>✅ Критический удар (${criticalHitChance}%)</p>`;
+            }
+            
+            if (dimensionBoostPurchased) {
+                activeUpgradesHTML += `<p>✅ Буст измерения (+100%)</p>`;
+            }
+            
+            if (specialMonstersPurchased) {
+                activeUpgradesHTML += `<p>✅ Особые монстры (природа)</p>`;
+            }
+            
+            if (mineralMonstersPurchased) {
+                activeUpgradesHTML += `<p>✅ Минеральные монстры</p>`;
+            }
+            
+            if (otherDimensionPurchased) {
+                activeUpgradesHTML += `<p>✅ Доступ к другому измерению</p>`;
+            }
+            
+            if (activeUpgradesHTML === "") {
+                activeUpgradesHTML = `<p style="color: #a5b1c2;">У вас пока нет улучшений</p>`;
+            }
+            
+            activeUpgradesListElement.innerHTML = activeUpgradesHTML;
+        }
+        
+        // Покупка/вход в другое измерение
+        function enterOtherDimension() {
+            if (!gameActive) return;
+            
+            // Если измерение еще не куплено, покупаем его
+            if (!otherDimensionPurchased) {
+                if (score < OTHER_DIMENSION_COST) return;
+                
+                score -= OTHER_DIMENSION_COST;
+                otherDimensionPurchased = true;
+                playSound('purchase');
+                showPurchaseEffect("🌌 ДОСТУП К ИЗМЕРЕНИЮ ОТКРЫТ! 🌌");
+                updateActiveUpgradesList();
+            }
+            
+            // Переходим в другое измерение
+            inOtherDimension = true;
+            playSound('button');
+            
+            // Обновляем задание по измерениям
+            updateQuestProgress('dimension', 1);
+            
+            // Переключаем измерение
+            bodyElement.classList.add('other-dimension');
+            
+            // Очищаем игровую область
+            clearGameArea();
+            
+            // Меняем скорость появления сущностей
+            clearInterval(spawnInterval);
+            spawnInterval = setInterval(spawnEntity, 600);
+            
+            showPurchaseEffect("🌌 ВХОД В ДРУГОЕ ИЗМЕРЕНИЕ! 🌌");
+            
+            updateUI();
+        }
+        
+        // Выход из другого измерения
+        function exitOtherDimension() {
+            if (!gameActive || !inOtherDimension) return;
+            
+            inOtherDimension = false;
+            playSound('button');
+            
+            // Возвращаемся в обычное измерение
+            bodyElement.classList.remove('other-dimension');
+            
+            // Очищаем игровую область
+            clearGameArea();
+            
+            // Возвращаем скорость появления сущностей
+            clearInterval(spawnInterval);
+            spawnInterval = setInterval(spawnEntity, 800);
+            
+            showPurchaseEffect("🚪 ВЫХОД ИЗ ИЗМЕРЕНИЯ 🚪");
+            
+            updateUI();
+        }
+        
+        // Покупка улучшений
+        function purchaseDoublePoints() {
+            if (doublePointsPurchased || score < DOUBLE_POINTS_COST) return;
+            
+            score -= DOUBLE_POINTS_COST;
+            doublePointsPurchased = true;
+            playSound('purchase');
+            
+            showPurchaseEffect("2X ОЧКОВ АКТИВИРОВАНЫ!");
+            
+            updateUI();
+            updateUpgradesUI();
+            updateActiveUpgradesList();
+        }
+        
+        function purchaseAmethyst2Chance() {
+            if (amethyst2ChanceUpgradePurchased || score < AMETHYST2_CHANCE_COST) return;
+            
+            score -= AMETHYST2_CHANCE_COST;
+            amethyst2ChanceUpgradePurchased = true;
+            amethyst2Chance = 5.0;
+            playSound('purchase');
+            
+            showPurchaseEffect("ШАНС АМЕТИСТА 2.0 ПОВЫШЕН!");
+            
+            updateUI();
+            updateUpgradesUI();
+            updateActiveUpgradesList();
+        }
+        
+        function purchaseClickPower() {
+            const cost = CLICK_POWER_COST + clickPowerUpgrades * 50;
+            
+            if (score < cost) return;
+            
+            score -= cost;
+            clickPowerUpgrades++;
+            basePointsPerClick += 1;
+            pointsPerClick = basePointsPerClick;
+            playSound('purchase');
+            
+            showPurchaseEffect("КЛИК УСИЛЕН!");
+            
+            updateUI();
+            updateUpgradesUI();
+            updateActiveUpgradesList();
+        }
+        
+        function purchaseAutoClicker() {
+            if (autoClickerPurchased || score < AUTO_CLICKER_COST) return;
+            
+            score -= AUTO_CLICKER_COST;
+            autoClickerPurchased = true;
+            playSound('purchase');
+            
+            showPurchaseEffect("АВТОКЛИКЕР АКТИВИРОВАН!");
+            
+            if (gameActive) {
+                startAutoClicker();
+            }
+            
+            updateUI();
+            updateUpgradesUI();
+            updateActiveUpgradesList();
+        }
+        
+        function purchaseMonsterMagnet() {
+            if (monsterMagnetPurchased || score < MONSTER_MAGNET_COST) return;
+            
+            score -= MONSTER_MAGNET_COST;
+            monsterMagnetPurchased = true;
+            playSound('purchase');
+            
+            showPurchaseEffect("МАГНИТ МОНСТРОВ АКТИВИРОВАН!");
+            
+            updateUI();
+            updateUpgradesUI();
+            updateActiveUpgradesList();
+        }
+        
+        function purchaseCriticalHit() {
+            if (criticalHitPurchased || score < CRITICAL_HIT_COST) return;
+            
+            score -= CRITICAL_HIT_COST;
+            criticalHitPurchased = true;
+            playSound('purchase');
+            
+            showPurchaseEffect("КРИТИЧЕСКИЙ УДАР АКТИВИРОВАН!");
+            
+            updateUI();
+            updateUpgradesUI();
+            updateActiveUpgradesList();
+        }
+        
+        function purchaseDimensionBoost() {
+            if (dimensionBoostPurchased || score < DIMENSION_BOOST_COST) return;
+            
+            score -= DIMENSION_BOOST_COST;
+            dimensionBoostPurchased = true;
+            dimensionBoost = 2.0;
+            playSound('purchase');
+            
+            showPurchaseEffect("БУСТ ИЗМЕРЕНИЯ АКТИВИРОВАН!");
+            
+            updateUI();
+            updateUpgradesUI();
+            updateActiveUpgradesList();
+        }
+        
+        function purchaseSpecialMonsters() {
+            if (specialMonstersPurchased || score < SPECIAL_MONSTERS_COST || !gameActive) return;
+            
+            score -= SPECIAL_MONSTERS_COST;
+            specialMonstersPurchased = true;
+            specialMonstersActive = true;
+            playSound('purchase');
+            
+            showPurchaseEffect("💧 ОСОБЫЕ МОНСТРЫ АКТИВИРОВАНЫ! 💧");
+            
+            updateUI();
+            updateActiveUpgradesList();
+        }
+        
+        function purchaseMineralMonsters() {
+            if (mineralMonstersPurchased || score < MINERAL_MONSTERS_COST || !gameActive) return;
+            
+            score -= MINERAL_MONSTERS_COST;
+            mineralMonstersPurchased = true;
+            mineralMonstersActive = true;
+            playSound('purchase');
+            
+            showPurchaseEffect("⛏️ МИНЕРАЛЬНЫЕ МОНСТРЫ АКТИВИРОВАНЫ! ⛏️");
+            
+            updateUI();
+            updateActiveUpgradesList();
+        }
+        
+        // Эффект покупки
+        function showPurchaseEffect(message) {
+            const effect = document.createElement('div');
+            effect.textContent = message;
+            effect.style.position = 'absolute';
+            effect.style.top = '50%';
+            effect.style.left = '50%';
+            effect.style.transform = 'translate(-50%, -50%)';
+            effect.style.color = inOtherDimension ? '#f7dc6f' : '#9b59b6';
+            effect.style.fontSize = '2rem';
+            effect.style.fontWeight = 'bold';
+            effect.style.textShadow = '0 0 10px #000';
+            effect.style.zIndex = '1000';
+            effect.style.animation = 'glow 1.5s infinite alternate';
+            effect.style.pointerEvents = 'none';
+            gameArea.appendChild(effect);
+            
+            setTimeout(() => {
+                if (effect.parentNode) {
+                    gameArea.removeChild(effect);
+                }
+            }, 2000);
+        }
+        
+        // Очистка игровой области
+        function clearGameArea() {
+            while (gameArea.firstChild) {
+                gameArea.removeChild(gameArea.firstChild);
+            }
+            entityCount = 0;
+        }
+        
+        // Сброс игры
+        function resetGame() {
+            playSound('button');
+            clearInterval(spawnInterval);
+            if (autoClickerInterval) {
+                clearInterval(autoClickerInterval);
+                autoClickerInterval = null;
+            }
+            gameActive = false;
+            startBtn.disabled = false;
+            initGame();
+        }
+        
+        // Открытие модального окна апгрейдов
+        function openUpgradesModal() {
+            playSound('button');
+            updateUpgradesUI();
+            upgradesModal.style.display = 'block';
+        }
+        
+        // Закрытие модального окна апгрейдов
+        function closeUpgradesModal() {
+            playSound('click');
+            upgradesModal.style.display = 'none';
+        }
+        
+        // Переключение звука
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            soundToggle.classList.toggle('muted', !soundEnabled);
+            soundToggle.innerHTML = soundEnabled ? '🔊' : '🔇';
+            playSound('click');
+        }
+        
+        // Назначаем обработчики событий
+        startBtn.addEventListener('click', startGame);
+        upgradesBtn.addEventListener('click', openUpgradesModal);
+        specialMonstersBtn.addEventListener('click', purchaseSpecialMonsters);
+        mineralMonstersBtn.addEventListener('click', purchaseMineralMonsters);
+        resetBtn.addEventListener('click', resetGame);
+        dimensionBtn.addEventListener('click', enterOtherDimension);
+        exitDimensionBtn.addEventListener('click', exitOtherDimension);
+        soundToggle.addEventListener('click', toggleSound);
+        
+        // Обработчики для кнопок (звуки)
+        startBtn.addEventListener('click', () => playSound('button'));
+        upgradesBtn.addEventListener('click', () => playSound('button'));
+        specialMonstersBtn.addEventListener('click', () => playSound('button'));
+        mineralMonstersBtn.addEventListener('click', () => playSound('button'));
+        resetBtn.addEventListener('click', () => playSound('button'));
+        dimensionBtn.addEventListener('click', () => playSound('button'));
+        exitDimensionBtn.addEventListener('click', () => playSound('button'));
+        
+        // Обработчики для модального окна
+        closeModalBtn.addEventListener('click', closeUpgradesModal);
+        buyDoublePointsBtn.addEventListener('click', purchaseDoublePoints);
+        buyAmethyst2ChanceBtn.addEventListener('click', purchaseAmethyst2Chance);
+        buyClickPowerBtn.addEventListener('click', purchaseClickPower);
+        buyAutoClickerBtn.addEventListener('click', purchaseAutoClicker);
+        buyMonsterMagnetBtn.addEventListener('click', purchaseMonsterMagnet);
+        buyCriticalHitBtn.addEventListener('click', purchaseCriticalHit);
+        buyDimensionBoostBtn.addEventListener('click', purchaseDimensionBoost);
+        
+        // Закрытие модального окна при клике вне его
+        window.addEventListener('click', function(event) {
+            if (event.target === upgradesModal) {
+                closeUpgradesModal();
+            }
+        });
+        
+        // Обработчики для вкладок
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tabId = btn.getAttribute('data-tab');
+                
+                // Обновляем активные вкладки
+                tabBtns.forEach(b => b.classList.remove('active'));
+                tabContents.forEach(c => c.classList.remove('active'));
+                
+                btn.classList.add('active');
+                document.getElementById(`${tabId}-tab`).classList.add('active');
+                
+                playSound('click');
+            });
+        });
+        
+        // Инициализируем игру при загрузке
+        window.addEventListener('DOMContentLoaded', initGame);
+        
+        // Таймер для обновления заданий
+        setInterval(() => {
+            updateQuestTimer();
+        }, 1000);
+        
+        // Добавляем подсказки
+        specialMonstersBtn.addEventListener('mouseover', function() {
+            if (!specialMonstersPurchased && !specialMonstersActive) {
+                this.title = `Активирует природных монстров: водяных, деревянных, каменных и земляных`;
+            }
+        });
+        
+        mineralMonstersBtn.addEventListener('mouseover', function() {
+            if (!mineralMonstersPurchased && !mineralMonstersActive) {
+                this.title = `Активирует минеральных монстров: угольных, железных, алмазных и супер-редких аметистовых (2.5% шанс)`;
+            }
+        });
+        
+        dimensionBtn.addEventListener('mouseover', function() {
+            if (!otherDimensionPurchased) {
+                this.title = `Купить доступ к другому измерению за 10000 очков (однократная покупка)`;
+            } else {
+                this.title = `Перейти в другое измерение с квадратными фруктами`;
+            }
+        });
+        
+        exitDimensionBtn.addEventListener('mouseover', function() {
+            this.title = `Вернуться в обычное измерение с монстрами`;
+        });
+    </script>
+</body>
+</html>
